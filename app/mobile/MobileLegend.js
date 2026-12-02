@@ -18,6 +18,7 @@ function Legend() {
               ></div>
               <p className="text-[10px] text-white">
                 {conference.abbreviation}
+                <span className="ml-[2px] text-[8px] text-gray-400 tabular-nums">{conference.count}</span>
               </p>
             </div>
           ))

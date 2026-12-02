@@ -1,7 +1,6 @@
 "use client"
 import { useEffect, useRef } from 'react';
 import Year from './components/mapView/Year';
-import Legend from './components/mapView/Legend';
 import History from './components/mapView/ConferenceHistory';
 import Options from './components/mapView/Options';
 import Welcome from './components/Welcome';
@@ -21,6 +20,8 @@ import { setConFromStor } from '@/redux/features/conFilterSlices';
 import { setOptFromStor } from '@/redux/features/optionsSlices';
 import Conferences from './components/listView/Conferences';
 import MapButton from './components/mapView/MapButton';
+import SidePanel from './components/mapView/SidePanel';
+import { useMediaQuery, TABBED_SIDE_PANEL_QUERY } from './functions/useMediaQuery';
 import ListButton from './components/listView/ListButton';
 import { IconButton } from '@mui/material';
 import CloseFullscreenIcon from '@mui/icons-material/CloseFullscreen';
@@ -42,6 +43,9 @@ function Main() {
   const option = useSelector((state)=> state.optionsReducer);
   const conFilter = useSelector(state => state.conFilterReducer);
   const year = useSelector(state => state.yearReducer);
+  // Narrow landscape window: history moves out of the (too short) bottom strip
+  // and into Legend / History tabs in the right column.
+  const tabbedSidePanel = useMediaQuery(TABBED_SIDE_PANEL_QUERY) && !option.hideLegend;
 
   useEffect(() => {
     const { savedConfList, savedOptions, savedYear } = getLocalStorage();
@@ -210,7 +214,7 @@ function Main() {
                     </div>
                   </div>
                   <div className="hidden sm:block w-48 min-w-48 max-w-48">
-                    {!option.hideLegend && <Legend/>}
+                    <SidePanel tabbed={tabbedSidePanel}/>
                   </div>
                   <div className="hidden lg:block" ref={buttonsRef}>
                     <MapButton/>
@@ -237,7 +241,7 @@ function Main() {
               {!option.hideLegend && <MobileLegend/>}
           </div>
           <div className="lg:hidden flex-1 min-h-0">
-              {!option.hideHistory && <MobileHistory/>}
+              {!option.hideHistory && !tabbedSidePanel && <MobileHistory/>}
           </div>
         </div>
       ) : (

@@ -223,6 +223,98 @@ below rather than silently absorbed:
   no full conference-history table found. Included as-is but flagged as the
   weakest-sourced "current member" entry.
 
+## 10. Membership gaps with no history event (map changes, History panel silent)
+
+The map draws schools from `years[]`, but the History panel only reads
+`left[]` / `rejoined[]` (see `app/functions/getChanges.js`). So whenever
+`years[]` has a gap or ends, but there's no matching `left` / `rejoined` entry,
+the school silently disappears from (or reappears on) the map.
+
+Checked against every school in every conference. Not listed here: departures
+that already show up because the school joins another tracked conference that
+same year (e.g. the 1953 SoCon → ACC split shows as "X joins ACC"), and
+departures where the conference itself disbands or drops a division that year.
+
+**Resolved:** University of Kentucky (SIAA), 1916 — added
+`left: { year: 1916, newConference: "FBS" }`, matching its existing
+1919 `rejoined` from `"FBS"`.
+
+For each row: if the gap is real, add the missing `left` / `rejoined` entry; if
+it isn't, fix `years[]` instead. Rows marked ⚠ look more like a `years[]`
+mistake than a missing entry.
+
+### 10a. No `left` entry (26)
+
+| Leaves | Conference | School | What `years[]` shows | Note |
+|---|---|---|---|---|
+| 1900 | SIAA | University of Mississippi | last season 1899, back 1902 | |
+| 1900 | SIAA | University of Tennessee | last season 1899, back 1902 | |
+| 1900 | SIAA | Tulane University | last season 1899, back 1902 | |
+| 1908 | Big Ten | University of Michigan | last season 1907, back 1917 | |
+| 1914 | SIAA | Georgia Institute of Technology | last season 1913, back 1916 | |
+| 1914 | SIAA | Clemson University | last season 1913, back 1916 | |
+| 1917 | SIAA | Clemson University | last season 1916, back 1919 | WWI-era gap? |
+| 1917 | SIAA | Tulane University | last season 1916, back 1919 | WWI-era gap? |
+| 1918 | SIAA | Sewanee | last season 1917, back 1919 | WWI-era gap? |
+| 1918 | SIAA | University of Mississippi | last season 1917, back 1919 | WWI-era gap? |
+| 1937 | SIAA | Mercer University | last season 1936, never returns | |
+| 1937 | MVC | Grinnell College | last season 1936, never returns | See also § 1 (bad 1986 `left` entry) |
+| 1938 | SOCON | University of Virginia | last season 1937, never returns | |
+| 1940 | Big Ten | University of Chicago | last season 1939, never returns | |
+| 1943 | MVC | Washington University in St.Louis | last season 1942, never returns | See also § 1 (bad 1986 `left` entry) |
+| 1953 | SOCON | Virginia Military Institute | last season 1952, never returns | ⚠ Believed to have stayed in SoCon after 1953 |
+| 1953 | SOCON | Virginia Tech | last season 1952, never returns | ⚠ Believed to have stayed in SoCon after 1953 |
+| 1953 | SOCON | Washington and Lee University | last season 1952, never returns | ⚠ Believed to have stayed in SoCon after 1953 |
+| 1955 | MAC | Case Western Reserve University | last season 1954, never returns | |
+| 1960 | RMAC | Montana State University | last season 1959, never returns | |
+| 1964 | RMAC | Colorado College | last season 1963, never returns | |
+| 1972 | ACC | University of South Carolina | last season 1971, never returns | |
+| 2005 | Big East | Temple University | last season 2004, back 2012 | |
+| 2015 | Sun Belt | Troy University | last season 2014, back 2017 | ⚠ Believed to have stayed in Sun Belt 2015–16 |
+| 2015 | Sun Belt | University of South Alabama | last season 2014, back 2017 | ⚠ Believed to have stayed in Sun Belt 2015–16 |
+| 2021 | ACC | University of Notre Dame | last season 2020, never returns | Real (2020-only COVID season) — just needs `left` to `"FBS"` |
+
+### 10b. `left` entry exists but `newConference` is `null` (11)
+
+These are logged, but `getChanges` drops any departure whose destination isn't
+a known conference, so they never display. Either fill in a destination
+(`"FBS"` for independent, or a tracked conference) or change `getChanges` to
+show "leaves X" with no destination.
+
+| Leaves | Conference | School | What `years[]` shows |
+|---|---|---|---|
+| 1909 | SIAA | University of Nashville | last season 1908, never returns |
+| 1918 | RMAC | Montana State University | last season 1917, back 1919 |
+| 1941 | MVC | Washburn University | last season 1940, never returns |
+| 1943 | MVC | Creighton University | last season 1942, never returns |
+| 1950 | MVC | Saint Louis University | last season 1949, never returns |
+| 1951 | TXCON | Southwestern University | last season 1950, never returns |
+| 1952 | MVC | Bradley University | last season 1951, never returns |
+| 1972 | BWC | University of California, Santa Barbara | last season 1971, never returns |
+| 1992 | BWC | California State University, Long Beach | last season 1991, never returns |
+| 1996 | BWC | University of the Pacific | last season 1995, never returns |
+| 2015 | C-USA | University of Alabama at Birmingham | last season 2014, back 2017 |
+
+### 10c. Returns after a gap with no `rejoined` entry (12)
+
+Same problem in reverse: the school reappears on the map with no "rejoins"
+event, because `joined` only fires for the first year in `years[]`.
+
+| Returns | Conference | School | Gap in `years[]` |
+|---|---|---|---|
+| 1902 | SIAA | University of Mississippi | 1900–1901 |
+| 1902 | SIAA | University of Tennessee | 1900–1901 |
+| 1902 | SIAA | Tulane University | 1900–1901 |
+| 1916 | SIAA | Clemson University | 1914–1915 |
+| 1919 | SIAA | Sewanee | 1918 |
+| 1919 | SIAA | Clemson University | 1917–1918 |
+| 1919 | SIAA | University of Mississippi | 1918 |
+| 1919 | SIAA | Tulane University | 1917–1918 |
+| 1921 | Big 8 | University of Nebraska-Lincoln | 1919–1920 |
+| 2012 | Big East | Temple University | 2005–2011 |
+| 2017 | Sun Belt | Troy University | 2015–2016 ⚠ |
+| 2017 | Sun Belt | University of South Alabama | 2015–2016 ⚠ |
+
 ## Clean / no issues found
 
 - No duplicate conference `abbreviation` values.

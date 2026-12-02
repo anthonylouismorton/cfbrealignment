@@ -96,15 +96,18 @@ export function getConferences(conferenceData, year, option, conferences) {
     // would otherwise collide with another conference simultaneously flagged major.
     const displayColor = (majorConferences && conference.majorMapColor) || conference.mapColor;
 
+    // Use pre-built year index instead of iterating all schools and checking .includes(year)
+    const activeSchools = schoolsByYearByConf.get(conference.abbreviation)?.get(year) ?? [];
+
     if(conference.disbanded !== year){
       getLegendConferences.push({
         abbreviation: conference.currentAbbreviation,
-        mapColor: displayColor
+        mapColor: displayColor,
+        // Counted from the year index, not getSchools, so Iowa's 1907-08 dual
+        // membership (special-cased below) still counts toward both conferences.
+        count: activeSchools.length
       });
     }
-
-    // Use pre-built year index instead of iterating all schools and checking .includes(year)
-    const activeSchools = schoolsByYearByConf.get(conference.abbreviation)?.get(year) ?? [];
     activeSchools.forEach((school) => {
       if((year === 1907 || year === 1908) && school.school === "University of Iowa"){
         return;

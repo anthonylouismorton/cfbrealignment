@@ -7,7 +7,9 @@ import '../../../Legend.css'
 
 const LOGO_CLASS = 'h-auto min-w-[20px] w-[20px] xl:min-w-[28px] xl:w-[28px] 2xl:min-w-[35px] 2xl:w-[35px] p-[1px]';
 
-function ConferenceHistory() {
+// `embedded`: rendered inside SidePanel's tabs (narrow landscape windows) --
+// no title, fills the given column width/height instead of the fixed w-80 column.
+function ConferenceHistory({ embedded = false }) {
   let { conferenceChanges } = useSelector(state => state.conInfoReducer);
   const { mapHeight } = useSelector((state)=> state.layoutReducer);
   const scrollRef = useRef(null);
@@ -24,21 +26,23 @@ function ConferenceHistory() {
   }, [conferenceChanges, mapHeight]);
 
   return (
-    <div className="relative">
+    <div className={embedded ? "relative h-full" : "relative"}>
       <div
         ref={scrollRef}
         onScroll={checkScroll}
-        className="legend-history-container w-80 flex flex-col items-end pr-2 xl:pr-3 pb-5"
-        style={{height: mapHeight? `${mapHeight}px` : "auto"}}
+        className={embedded
+          ? "legend-history-container w-full h-full flex flex-col items-start pb-5"
+          : "legend-history-container w-80 flex flex-col items-end pr-2 xl:pr-3 pb-5"}
+        style={embedded ? undefined : {height: mapHeight? `${mapHeight}px` : "auto"}}
       >
-        <p className="w-full sm:text-sm md:text-lg lg:text-lg xl:text-xl 2xl:text-2xl font-semibold pb-2 text-white text-center">History</p>
+        {!embedded && <p className="w-full sm:text-sm md:text-lg lg:text-lg xl:text-xl 2xl:text-2xl font-semibold pb-2 text-white text-center">History</p>}
         {conferenceChanges.map((change, index) => (
           <div
             key={index}
             className={
               change.change === 'history'
                 ? 'w-full mb-2.5 px-2 py-1.5 rounded-sm bg-white bg-opacity-5 border-l-2 border-white border-opacity-20'
-                : 'flex mb-1.5 w-[90%] items-center'
+                : embedded ? 'flex mb-1.5 w-full items-center' : 'flex mb-1.5 w-[90%] items-center'
             }
           >
             {change.change === 'dropped' && (
@@ -81,7 +85,7 @@ function ConferenceHistory() {
               </div>
             )}
             {change.change === 'left' && (
-              <div className='flex text-center items-center'>
+              <div className='flex flex-wrap gap-y-1 text-center items-center'>
                 <LogoThumbnail
                   className='mr-1 overflow-visible'
                   imgClassName={LOGO_CLASS}

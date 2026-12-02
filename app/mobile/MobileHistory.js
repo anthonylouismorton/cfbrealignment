@@ -74,7 +74,9 @@ function MobileHistory() {
               </div>
             )}
             {change.change === 'left' && (
-              <div className='flex text-center items-center'>
+              // flex-wrap: "leaves X becomes IND" / "leaves X joins Y" is the longest
+              // row and overflowed its half-width grid cell on phones.
+              <div className='flex flex-wrap gap-y-1 text-center items-center'>
                 <LogoThumbnail
                   className='mr-1 overflow-visible'
                   imgClassName={LOGO_CLASS}
